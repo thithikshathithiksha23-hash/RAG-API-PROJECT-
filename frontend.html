@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RAG Q&A System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            width: 500px;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        .answer-box {
+            margin-top: 15px;
+            padding: 12px;
+            background: #eef2ff;
+            border-radius: 5px;
+            min-height: 40px;
+        }
+
+        .loading {
+            color: gray;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>RAG Q&A System</h2>
+
+    <input
+        type="text"
+        id="question"
+        placeholder="Ask a question..."
+    />
+
+    <button onclick="askQuestion()">Ask</button>
+
+    <div class="answer-box" id="answer"></div>
+</div>
+
+<script>
+function askQuestion() {
+    const question = document.getElementById("question").value;
+    const answerBox = document.getElementById("answer");
+
+    if (question.trim() === "") {
+        answerBox.innerHTML = "<span class='error'>Please enter a question.</span>";
+        return;
+    }
+
+    answerBox.innerHTML = "<span class='loading'>Loading...</span>";
+
+    fetch("http://127.0.0.1:8000/ask?question=" + encodeURIComponent(question))
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Server not responding");
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (typeof data.answer === "string") {
+                answerBox.innerHTML = data.answer;
+            } else if (Array.isArray(data.answer)) {
+                answerBox.innerHTML = data.answer.join("<br>");
+            } else {
+                answerBox.innerHTML = JSON.stringify(data.answer);
+            }
+        })
+        .catch(error => {
+            console.error(error);
+            answerBox.innerHTML =
+                "<span class='error'>Error connecting to server.</span>";
+        });
+}
+</script>
+
+</body>
+</html>
